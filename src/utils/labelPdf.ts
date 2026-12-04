@@ -137,3 +137,20 @@ export function downloadLabelPdf(canvas: HTMLCanvasElement, data: LabelData): vo
 
   pdf.save(`etiketki-${data.marketplace}-A4-${count}sht.pdf`);
 }
+
+// Генерация валидного 13-значного баркода EAN-13 (с префиксом 200 для маркетплейсов)
+export function generateRandomEan13(): string {
+  let digits = '200';
+  for (let i = 0; i < 9; i++) {
+    digits += Math.floor(Math.random() * 10).toString();
+  }
+
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    const num = Number(digits[i]);
+    sum += i % 2 === 0 ? num : num * 3;
+  }
+  const checkDigit = (10 - (sum % 10)) % 10;
+
+  return digits + checkDigit.toString();
+}
