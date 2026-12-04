@@ -1,0 +1,49 @@
+// Фоновые цвета
+$bg-page: #f1f5f9;
+$bg-surface: #ffffff;
+$bg-subtle: #f8fafc;
+
+// Текст
+$text-primary: #0f172a;
+$text-secondary: #475569;
+$text-muted: #64748b;
+
+// Основные акценты (SaaS / Fintech)
+$primary: #4f46e5;
+$primary-hover: #4338ca;
+$primary-light: #eef2ff;
+$primary-border: #c7d2fe;
+
+// Тематические цвета маркетплейсов (для бейджей)
+$wb-bg: #fae8ff;
+$wb-text: #86198f;
+$ozon-bg: #e0f2fe;
+$ozon-text: #0369a1;
+
+// Статусы расчётов
+$success-bg: #f0fdf4;
+$success-border: #bbf7d0;
+$success-text: #15803d;
+
+$danger-bg: #fef2f2;
+$danger-border: #fecaca;
+$danger-text: #b91c1c;
+
+// Границы и скругления
+$border-color: #e2e8f0;
+$border-input: #cbd5e1;
+
+$radius-lg: 16px;
+$radius-md: 10px;
+$radius-sm: 8px;
+
+// Тени и анимация
+$shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+$shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
+$transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+// Отступы и сетка
+$container-max: 1080px;
+$gap-lg: 24px;
+$gap-md: 16px;
+$gap-sm: 10px;
