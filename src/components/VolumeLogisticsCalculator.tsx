@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
 import type { Marketplace } from '../utils/labelPdf';
+import { MarketTabs } from './MarketTabs';
 import styles from './VolumeLogisticsCalculator.module.scss';
+
+const MARKET_SHORT_NAMES: Record<Marketplace, string> = {
+  wb: 'WB',
+  ozon: 'Ozon',
+  ym: 'Яндекс Маркета',
+};
+
+const MARKET_TARIFFS: Record<Marketplace, { firstLiter: number; extraLiter: number }> = {
+  wb: { firstLiter: 38, extraLiter: 9.5 },
+  ozon: { firstLiter: 63, extraLiter: 10 },
+  ym: { firstLiter: 55, extraLiter: 10 },
+};
 
 export const VolumeLogisticsCalculator: React.FC = () => {
   const [market, setMarket] = useState<Marketplace>('wb');
@@ -14,15 +27,10 @@ export const VolumeLogisticsCalculator: React.FC = () => {
 
   const handleMarketSwitch = (next: Marketplace) => {
     setMarket(next);
-    if (next === 'wb') {
-      setFirstLiterRub(38);
-      setExtraLiterRub(9.5);
-      setWarehouseCoeff(100);
-    } else {
-      setFirstLiterRub(63);
-      setExtraLiterRub(10);
-      setWarehouseCoeff(100);
-    }
+    const tariff = MARKET_TARIFFS[next];
+    setFirstLiterRub(tariff.firstLiter);
+    setExtraLiterRub(tariff.extraLiter);
+    setWarehouseCoeff(100);
   };
 
   const volumeLiters = Math.max(0, (lengthCm * widthCm * heightCm) / 1000);
@@ -42,25 +50,10 @@ export const VolumeLogisticsCalculator: React.FC = () => {
 
   return (
     <div className={styles.card}>
-      <div className={styles.marketTabs}>
-        <button
-          type="button"
-          onClick={() => handleMarketSwitch('wb')}
-          className={`${styles.tabBtn} ${market === 'wb' ? styles.activeWb : ''}`}
-        >
-          Wildberries
-        </button>
-        <button
-          type="button"
-          onClick={() => handleMarketSwitch('ozon')}
-          className={`${styles.tabBtn} ${market === 'ozon' ? styles.activeOzon : ''}`}
-        >
-          Ozon
-        </button>
-      </div>
+      <MarketTabs value={market} onChange={handleMarketSwitch} />
 
       <h2 className={styles.title}>
-        Калькулятор объёма упаковки и логистики {market === 'wb' ? 'WB' : 'Ozon'}
+        Калькулятор объёма упаковки и логистики {MARKET_SHORT_NAMES[market]}
       </h2>
       <p className={styles.subtitle}>
         Введите габариты товара в индивидуальной упаковке в сантиметрах, чтобы рассчитать литраж, проверить на КГТ и узнать стоимость логистики.
