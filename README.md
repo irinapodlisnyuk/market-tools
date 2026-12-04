@@ -49,3 +49,14 @@ npm run build
 ```
 
 Готовые статические файлы собираются в папку `dist/` и готовы к размещению на Vercel, Cloudflare Pages или любом статическом хостинге.
+
+
+npm run build
+git add .
+git add -f dist
+git commit -m "Описание изменений"
+git push
+
+## beget
+
+./update.sh
