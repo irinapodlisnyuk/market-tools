@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# MarketTools
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Бесплатные онлайн-инструменты и калькуляторы для продавцов (селлеров) **Wildberries** и **Ozon**, работающие полностью в браузере без регистрации и серверной части.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+* **Генератор этикеток и штрихкодов (WB / Ozon):**
+  * Поддержка популярных форматов термоленты (`40×30`, `58×40`, `58×60`, `75×120 мм`) в высоком разрешении (300 DPI).
+  * Автоматическая раскладка сеткой на стандартный лист **А4** с выбором количества копий.
+  * Генерация штрихкодов Code128, добавление знака **EAC** и автосохранение реквизитов продавца в `localStorage`.
+* **Калькулятор юнит-экономики:**
+  * Раздельный учёт расходов для **Wildberries** и **Ozon** (включая эквайринг и последнюю милю).
+  * Учёт процента выкупа и стоимости обратной логистики при возвратах.
+  * Расчёт налога для разных режимов (УСН 6%, УСН 15% «Доходы минус расходы», АУСН 8%, НПД).
+  * Два режима работы: расчёт чистой прибыли от цены и **подбор минимальной цены продажи от желаемой прибыли**.
+* **Калькулятор объёма упаковки и логистики:**
+  * Расчёт точного объёма в литрах (`Д × Ш × В`) с округлением вверх по правилам площадок.
+  * Проверка габаритов на попадание в категорию крупногабаритного товара (КГТ).
+  * Расчёт стоимости базовой логистики с учётом коэффициента склада.
 
-## React Compiler
+## Стек технологий
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+* **React 19** + **TypeScript**
+* **Vite** (сборка и разработка)
+* **SCSS Modules** (модульная стилизационная система с едиными переменными)
+* **React Router** (клиентская маршрутизация)
+* **JsBarcode** + **jsPDF** (генерация штрихкодов и выгрузка PDF в браузере)
 
-## Expanding the ESLint configuration
+## Установка и запуск локально
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+```bash
+# 1. Клонировать репозиторий
+git clone https://github.com
+cd market-tools
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+# 2. Установить зависимости
+npm install
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+# 3. Запустить сервер для разработки
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+После запуска проект откроется по адресу `http://localhost:5173/`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Сборка для продакшена
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run build
 ```
+
+Готовые статические файлы собираются в папку `dist/` и готовы к размещению на Vercel, Cloudflare Pages или любом статическом хостинге.
