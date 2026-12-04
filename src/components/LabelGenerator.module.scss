@@ -10,6 +10,17 @@
   border-radius: $radius-lg;
   background: $bg-surface;
   box-shadow: $shadow-card;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 20px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 16px;
+    gap: 16px;
+  }
 }
 
 .formColumn {
@@ -23,6 +34,10 @@
   font-size: 22px;
   font-weight: 700;
   color: $text-primary;
+
+  @media (max-width: 480px) {
+    font-size: 19px;
+  }
 }
 
 .field {
@@ -51,12 +66,21 @@
     border-color: $primary;
     box-shadow: 0 0 0 3px rgba($primary, 0.12);
   }
+
+  // Предотвращает авто-зум экрана в Safari на iPhone
+  @media (max-width: 640px) {
+    font-size: 16px;
+  }
 }
 
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: $gap-sm;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .checkboxLabel {
@@ -79,6 +103,10 @@
   border: 1px dashed $border-input;
   padding: 24px;
   border-radius: $radius-md;
+
+  @media (max-width: 480px) {
+    padding: 16px;
+  }
 }
 
 .previewHint {
@@ -97,10 +125,20 @@
 
   &.small {
     width: 290px;
+
+    @media (max-width: 400px) {
+      width: 100%;
+      max-width: 260px;
+    }
   }
 
   &.large {
     width: 225px;
+
+    @media (max-width: 400px) {
+      width: 100%;
+      max-width: 200px;
+    }
   }
 }
 
@@ -136,20 +174,26 @@
     box-shadow: none;
     cursor: not-allowed;
   }
+
+  @media (max-width: 480px) {
+    max-width: 100%;
+  }
 }
 
 .barcodeRow {
   display: flex;
   gap: 8px;
   margin-top: 5px;
+  flex-wrap: wrap;
 
   .input {
     margin-top: 0;
+    flex: 1 1 180px;
   }
 }
 
 .generateBtn {
-  padding: 0 14px;
+  padding: 10px 14px;
   border-radius: $radius-sm;
   border: 1px solid $border-input;
   background: $bg-subtle;
@@ -164,6 +208,11 @@
     border-color: $primary;
     color: $primary;
     background: $primary-light;
+  }
+
+  @media (max-width: 480px) {
+    flex: 1 1 auto;
+    text-align: center;
   }
 }
 
@@ -186,6 +235,10 @@
   width: 100%;
   max-width: 400px;
   box-shadow: $shadow-card;
+
+  @media (max-width: 480px) {
+    padding: 16px;
+  }
 }
 
 .modalHeader {
