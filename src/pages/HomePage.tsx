@@ -9,6 +9,7 @@ export const HomePage: React.FC = () => (
       <div className={styles.badges}>
         <span className={styles.badgeWb}>Wildberries</span>
         <span className={styles.badgeOzon}>Ozon</span>
+        <span className={styles.badgeYm}>Яндекс Маркет</span>
       </div>
       <h1 className={styles.heroTitle}>
         Инструменты для продавцов маркетплейсов

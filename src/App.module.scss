@@ -1,10 +1,14 @@
-@use './styles/variables' as *;
+@use "./styles/variables" as *;
 
 .app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
   background: $bg-page;
   color: $text-primary;
   overflow-x: hidden;
@@ -148,6 +152,15 @@
 
 .badgeOzon {
   background: $ozon-bg;
+  color: $ozon-text;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badgeYm {
+  background: $ym-primary;
   color: $ozon-text;
   font-size: 12px;
   font-weight: 700;
