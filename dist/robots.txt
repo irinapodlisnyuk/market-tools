@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://markettools-pro.ru/sitemap.xml
