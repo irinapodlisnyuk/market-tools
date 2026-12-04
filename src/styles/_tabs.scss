@@ -1,0 +1,39 @@
+@use './variables' as *;
+
+.marketTabs {
+  display: inline-flex;
+  background: $bg-subtle;
+  padding: 4px;
+  border-radius: $radius-md;
+  border: 1px solid $border-color;
+  margin-bottom: 18px;
+  gap: 4px;
+}
+
+.tabBtn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: $radius-sm;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  color: $text-secondary;
+  transition: $transition;
+
+  &:hover {
+    color: $text-primary;
+  }
+}
+
+.activeWb {
+  background: $wb-primary;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba($wb-primary, 0.3);
+}
+
+.activeOzon {
+  background: $ozon-primary;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba($ozon-primary, 0.3);
+}

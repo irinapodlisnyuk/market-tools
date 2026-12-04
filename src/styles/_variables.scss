@@ -8,15 +8,18 @@ $text-primary: #0f172a;
 $text-secondary: #475569;
 $text-muted: #64748b;
 
-// Основные акценты (SaaS / Fintech)
-$primary: #4f46e5;
-$primary-hover: #4338ca;
-$primary-light: #eef2ff;
-$primary-border: #c7d2fe;
+// Основные акценты (фирменный цвет логотипа MarketTools)
+$primary: #046f71;
+$primary-hover: #03595b;
+$primary-light: #e6f4f4;
+$primary-border: #99d5d6;
 
-// Тематические цвета маркетплейсов (для бейджей)
-$wb-bg: #fae8ff;
-$wb-text: #86198f;
+// Фирменные цвета площадок (для вкладок и бейджей)
+$wb-primary: #9333ea;
+$wb-bg: #f3e8ff;
+$wb-text: #7e22ce;
+
+$ozon-primary: #005bff;
 $ozon-bg: #e0f2fe;
 $ozon-text: #0369a1;
 
@@ -42,7 +45,7 @@ $shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
 $shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
 $transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
-// Отступы и сетка
+// Сетка
 $container-max: 1080px;
 $gap-lg: 24px;
 $gap-md: 16px;
