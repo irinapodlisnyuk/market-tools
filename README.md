@@ -59,4 +59,4 @@ git push
 
 ## beget
 
-./update.sh
+~./update.sh
