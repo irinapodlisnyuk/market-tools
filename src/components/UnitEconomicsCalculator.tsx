@@ -1,112 +1,116 @@
 import React, { useState } from 'react';
 import type { Marketplace } from '../utils/labelPdf';
+import {
+  type CalcMode,
+  type TaxRegime,
+  type UnitCalcInput,
+  MARKET_DEFAULTS,
+  calculateUnitEconomics,
+} from '../utils/unitEconomics';
+import { MarketTabs } from './MarketTabs';
 import styles from './UnitEconomicsCalculator.module.scss';
-
-type TaxRegime = 'usn6' | 'usn7' | 'usn15' | 'ausn8' | 'npd6' | 'usn1';
 
 interface Props {
   defaultMarket?: Marketplace;
 }
 
 export const UnitEconomicsCalculator: React.FC<Props> = ({ defaultMarket = 'wb' }) => {
-  const [market, setMarket] = useState<Marketplace>(defaultMarket);
-  const [salePrice, setSalePrice] = useState<number>(1800);
-  const [costPrice, setCostPrice] = useState<number>(550);
-  const [commissionPercent, setCommissionPercent] = useState<number>(19);
-  const [deliveryToClient, setDeliveryToClient] = useState<number>(85);
-  const [returnCost, setReturnCost] = useState<number>(50);
-  const [buyoutPercent, setBuyoutPercent] = useState<number>(80);
-  const [taxRegime, setTaxRegime] = useState<TaxRegime>('usn6');
+  const [form, setForm] = useState<UnitCalcInput>(() => {
+    const def = MARKET_DEFAULTS[defaultMarket];
+    return {
+      market: defaultMarket,
+      mode: 'profitFromPrice',
+      salePrice: 1800,
+      targetProfit: 450,
+      costPrice: 550,
+      commissionPercent: def.commission,
+      deliveryToClient: 85,
+      returnCost: 50,
+      buyoutPercent: 80,
+      taxRegime: 'usn6',
+      acquiringPercent: def.acquiring,
+      lastMilePercent: def.lastMile,
+    };
+  });
 
-  // Дополнительные расходы для Ozon
-  const [acquiringPercent, setAcquiringPercent] = useState<number>(1.5);
-  const [lastMilePercent, setLastMilePercent] = useState<number>(5.5);
+  const update = <K extends keyof UnitCalcInput>(key: K, value: UnitCalcInput[K]) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
 
-  const buyoutRate = Math.max(1, Math.min(100, buyoutPercent)) / 100;
-  const commissionRub = (salePrice * commissionPercent) / 100;
+  const handleMarketChange = (next: Marketplace) => {
+    const def = MARKET_DEFAULTS[next];
+    setForm((prev) => ({
+      ...prev,
+      market: next,
+      commissionPercent: def.commission,
+      acquiringPercent: def.acquiring,
+      lastMilePercent: def.lastMile,
+    }));
+  };
 
-  const effectiveLogistics =
-    (deliveryToClient + (1 - buyoutRate) * returnCost) / buyoutRate;
-
-  // Эквайринг и последняя миля считаются только для Ozon (последняя миля не более 500 ₽)
-  const ozonExtraRub =
-    market === 'ozon'
-      ? (salePrice * acquiringPercent) / 100 + Math.min(500, (salePrice * lastMilePercent) / 100)
-      : 0;
-
-  const profitBeforeTax =
-    salePrice - costPrice - commissionRub - effectiveLogistics - ozonExtraRub;
-
-  let taxRub = 0;
-  if (taxRegime === 'usn6' || taxRegime === 'npd6') {
-    taxRub = salePrice * 0.06;
-  } else if (taxRegime === 'usn7') {
-    taxRub = salePrice * 0.07;
-  } else if (taxRegime === 'usn1') {
-    taxRub = salePrice * 0.01;
-  } else if (taxRegime === 'ausn8') {
-    taxRub = salePrice * 0.08;
-  } else if (taxRegime === 'usn15') {
-    const taxFromMargin = Math.max(0, profitBeforeTax) * 0.15;
-    const minTax = salePrice * 0.01;
-    taxRub = Math.max(taxFromMargin, minTax);
-  }
-
-  const netProfit = profitBeforeTax - taxRub;
-  const marginPercent = salePrice > 0 ? (netProfit / salePrice) * 100 : 0;
-  const roiPercent = costPrice > 0 ? (netProfit / costPrice) * 100 : 0;
-  const isPositive = netProfit >= 0;
+  const res = calculateUnitEconomics(form);
+  const marketInfo = MARKET_DEFAULTS[form.market];
 
   return (
     <div className={styles.card}>
-      <div className={styles.marketTabs}>
-        <button
-          type="button"
-          onClick={() => setMarket('wb')}
-          className={`${styles.tabBtn} ${market === 'wb' ? styles.activeWb : ''}`}
-        >
-          Wildberries
-        </button>
-        <button
-          type="button"
-          onClick={() => setMarket('ozon')}
-          className={`${styles.tabBtn} ${market === 'ozon' ? styles.activeOzon : ''}`}
-        >
-          Ozon
-        </button>
+      <MarketTabs value={form.market} onChange={handleMarketChange} />
+
+      <h2 className={styles.title}>Калькулятор юнит-экономики {marketInfo.name}</h2>
+
+      <div className={styles.modeSwitch}>
+        {(['profitFromPrice', 'priceFromProfit'] as CalcMode[]).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => update('mode', m)}
+            className={`${styles.modeBtn} ${form.mode === m ? styles.modeActive : ''}`}
+          >
+            {m === 'profitFromPrice'
+              ? 'Посчитать прибыль от цены'
+              : 'Подобрать цену от желаемой прибыли'}
+          </button>
+        ))}
       </div>
 
-      <h2 className={styles.title}>
-        Калькулятор юнит-экономики {market === 'wb' ? 'Wildberries' : 'Ozon'}
-      </h2>
-
       <div className={styles.grid}>
-        <label className={styles.field}>
-          Цена продажи (₽):
-          <input
-            type="number"
-            value={salePrice}
-            onChange={(e) => setSalePrice(Number(e.target.value))}
-            className={styles.input}
-          />
-        </label>
+        {form.mode === 'profitFromPrice' ? (
+          <label className={styles.field}>
+            Цена продажи (₽):
+            <input
+              type="number"
+              value={form.salePrice}
+              onChange={(e) => update('salePrice', Number(e.target.value))}
+              className={styles.input}
+            />
+          </label>
+        ) : (
+          <label className={styles.field}>
+            Желаемая чистая прибыль (₽):
+            <input
+              type="number"
+              value={form.targetProfit}
+              onChange={(e) => update('targetProfit', Number(e.target.value))}
+              className={styles.input}
+            />
+          </label>
+        )}
 
         <label className={styles.field}>
           Себестоимость + упаковка (₽):
           <input
             type="number"
-            value={costPrice}
-            onChange={(e) => setCostPrice(Number(e.target.value))}
+            value={form.costPrice}
+            onChange={(e) => update('costPrice', Number(e.target.value))}
             className={styles.input}
           />
         </label>
 
         <label className={styles.field}>
-          Комиссия {market === 'wb' ? 'WB' : 'Ozon'} (%):
+          Комиссия {marketInfo.shortName} (%):
           <input
             type="number"
-            value={commissionPercent}
-            onChange={(e) => setCommissionPercent(Number(e.target.value))}
+            value={form.commissionPercent}
+            onChange={(e) => update('commissionPercent', Number(e.target.value))}
             className={styles.input}
           />
         </label>
@@ -115,8 +119,8 @@ export const UnitEconomicsCalculator: React.FC<Props> = ({ defaultMarket = 'wb' 
           Логистика до клиента (₽):
           <input
             type="number"
-            value={deliveryToClient}
-            onChange={(e) => setDeliveryToClient(Number(e.target.value))}
+            value={form.deliveryToClient}
+            onChange={(e) => update('deliveryToClient', Number(e.target.value))}
             className={styles.input}
           />
         </label>
@@ -125,8 +129,8 @@ export const UnitEconomicsCalculator: React.FC<Props> = ({ defaultMarket = 'wb' 
           Обратная логистика возврата (₽):
           <input
             type="number"
-            value={returnCost}
-            onChange={(e) => setReturnCost(Number(e.target.value))}
+            value={form.returnCost}
+            onChange={(e) => update('returnCost', Number(e.target.value))}
             className={styles.input}
           />
         </label>
@@ -137,43 +141,43 @@ export const UnitEconomicsCalculator: React.FC<Props> = ({ defaultMarket = 'wb' 
             type="number"
             min={1}
             max={100}
-            value={buyoutPercent}
-            onChange={(e) => setBuyoutPercent(Number(e.target.value))}
+            value={form.buyoutPercent}
+            onChange={(e) => update('buyoutPercent', Number(e.target.value))}
             className={styles.input}
           />
         </label>
 
-        {market === 'ozon' && (
-          <>
-            <label className={styles.field}>
-              Эквайринг Ozon (%):
-              <input
-                type="number"
-                step="0.1"
-                value={acquiringPercent}
-                onChange={(e) => setAcquiringPercent(Number(e.target.value))}
-                className={styles.input}
-              />
-            </label>
+        {form.market !== 'wb' && (
+          <label className={styles.field}>
+            {form.market === 'ozon' ? 'Эквайринг Ozon (%):' : 'Приём платежей / Эквайринг (%):'}
+            <input
+              type="number"
+              step="0.1"
+              value={form.acquiringPercent}
+              onChange={(e) => update('acquiringPercent', Number(e.target.value))}
+              className={styles.input}
+            />
+          </label>
+        )}
 
-            <label className={styles.field}>
-              Последняя миля (% до 500 ₽):
-              <input
-                type="number"
-                step="0.1"
-                value={lastMilePercent}
-                onChange={(e) => setLastMilePercent(Number(e.target.value))}
-                className={styles.input}
-              />
-            </label>
-          </>
+        {form.market === 'ozon' && (
+          <label className={styles.field}>
+            Последняя миля (% до 500 ₽):
+            <input
+              type="number"
+              step="0.1"
+              value={form.lastMilePercent}
+              onChange={(e) => update('lastMilePercent', Number(e.target.value))}
+              className={styles.input}
+            />
+          </label>
         )}
 
         <label className={styles.field}>
           Система налогообложения:
           <select
-            value={taxRegime}
-            onChange={(e) => setTaxRegime(e.target.value as TaxRegime)}
+            value={form.taxRegime}
+            onChange={(e) => update('taxRegime', e.target.value as TaxRegime)}
             className={styles.input}
           >
             <option value="usn6">УСН 6% (Доходы)</option>
@@ -186,19 +190,27 @@ export const UnitEconomicsCalculator: React.FC<Props> = ({ defaultMarket = 'wb' 
         </label>
       </div>
 
-      <div className={`${styles.resultBox} ${isPositive ? styles.positive : styles.negative}`}>
+      <div className={`${styles.resultBox} ${res.isPositive ? styles.positive : styles.negative}`}>
         <div className={styles.profitTitle}>
-          Чистая прибыль с 1 продажи: {netProfit.toFixed(0)} ₽
+          {form.mode === 'profitFromPrice'
+            ? `Чистая прибыль с 1 продажи: ${res.netProfit.toFixed(0)} ₽`
+            : `Рекомендуемая цена продажи: ${res.activePrice.toLocaleString('ru-RU')} ₽`}
         </div>
         <div className={styles.metrics}>
-          <span>Маржинальность: <b>{marginPercent.toFixed(1)}%</b></span>
-          <span>Окупаемость (ROI): <b>{roiPercent.toFixed(0)}%</b></span>
-          <span>Комиссия: <b>{commissionRub.toFixed(0)} ₽</b></span>
-          <span>Логистика (с возвратами): <b>{effectiveLogistics.toFixed(0)} ₽</b></span>
-          {market === 'ozon' && (
-            <span>Эквайринг + посл. миля: <b>{ozonExtraRub.toFixed(0)} ₽</b></span>
+          {form.mode === 'priceFromProfit' && (
+            <span>Чистая прибыль: <b>{res.netProfit.toFixed(0)} ₽</b></span>
           )}
-          <span>Налог: <b>{taxRub.toFixed(0)} ₽</b></span>
+          <span>Маржинальность: <b>{res.marginPercent.toFixed(1)}%</b></span>
+          <span>Окупаемость (ROI): <b>{res.roiPercent.toFixed(0)}%</b></span>
+          <span>Комиссия: <b>{res.commissionRub.toFixed(0)} ₽</b></span>
+          <span>Логистика (с возвратами): <b>{res.effectiveLogistics.toFixed(0)} ₽</b></span>
+          {form.market !== 'wb' && (
+            <span>
+              {form.market === 'ozon' ? 'Эквайринг + посл. миля:' : 'Приём платежей:'}{' '}
+              <b>{res.extraRub.toFixed(0)} ₽</b>
+            </span>
+          )}
+          <span>Налог: <b>{res.taxRub.toFixed(0)} ₽</b></span>
         </div>
       </div>
     </div>

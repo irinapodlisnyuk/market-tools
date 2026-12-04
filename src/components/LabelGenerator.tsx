@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from 'react';
 import {
   LABEL_FORMATS,
   type LabelData,
@@ -7,32 +7,45 @@ import {
   type PrintMode,
   renderLabelToCanvas,
   getLabelsPerA4,
-  downloadLabelPdf,
   generateRandomEan13,
-} from "../utils/labelPdf";
-import { BarcodeScannerModal } from "./BarcodeScannerModal";
-import styles from "./LabelGenerator.module.scss";
+} from '../utils/labelPdf';
+import { MarketTabs } from './MarketTabs';
+import { LabelPreview } from './LabelPreview';
+import { BarcodeScannerModal } from './BarcodeScannerModal';
+import styles from './LabelGenerator.module.scss';
 
 interface Props {
   defaultMarket?: Marketplace;
 }
 
-const STORAGE_KEY = "seller_label_draft_v3";
+const STORAGE_KEY = 'seller_label_draft_v4';
 
-export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
+const MARKET_NAMES: Record<Marketplace, string> = {
+  wb: 'Wildberries',
+  ozon: 'Ozon',
+  ym: 'Яндекс Маркет',
+};
+
+const DEFAULT_FORMAT: Record<Marketplace, LabelFormat> = {
+  wb: '58x40',
+  ozon: '75x120',
+  ym: '75x120-ym',
+};
+
+export const LabelGenerator: React.FC<Props> = ({ defaultMarket = 'wb' }) => {
   const [form, setForm] = useState<LabelData>(() => {
     const base: LabelData = {
       marketplace: defaultMarket,
-      format: defaultMarket === "ozon" ? "75x120" : "58x40",
-      printMode: "thermal",
+      format: DEFAULT_FORMAT[defaultMarket],
+      printMode: 'thermal',
       copiesCount: 24,
-      barcode: "2039485712345",
-      title: "Футболка хлопковая оверсайз",
-      article: "TSH-001-BLK",
-      color: "Черный",
-      size: "48 (L)",
-      brandOrSeller: "ИП Иванов И.И.",
-      country: "Россия",
+      barcode: '2039485712345',
+      title: 'Футболка хлопковая оверсайз',
+      article: 'TSH-001-BLK',
+      color: 'Черный',
+      size: '48 (L)',
+      brandOrSeller: 'ИП Иванов И.И.',
+      country: 'Россия',
       showEac: true,
     };
 
@@ -44,7 +57,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
         ...base,
         ...parsed,
         marketplace: defaultMarket,
-        format: defaultMarket === "ozon" ? "75x120" : "58x40",
+        format: DEFAULT_FORMAT[defaultMarket],
       };
     } catch {
       return base;
@@ -66,7 +79,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
     setForm((prev) => ({
       ...prev,
       marketplace: market,
-      format: market === "ozon" ? "75x120" : "58x40",
+      format: DEFAULT_FORMAT[market],
     }));
   };
 
@@ -79,26 +92,10 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
   return (
     <div className={styles.card}>
       <div className={styles.formColumn}>
-        <div className={styles.marketTabs}>
-          <button
-            type="button"
-            onClick={() => handleMarketSwitch("wb")}
-            className={`${styles.tabBtn} ${form.marketplace === "wb" ? styles.activeWb : ""}`}
-          >
-            Wildberries
-          </button>
-          <button
-            type="button"
-            onClick={() => handleMarketSwitch("ozon")}
-            className={`${styles.tabBtn} ${form.marketplace === "ozon" ? styles.activeOzon : ""}`}
-          >
-            Ozon
-          </button>
-        </div>
+        <MarketTabs value={form.marketplace} onChange={handleMarketSwitch} />
 
         <h2 className={styles.title}>
-          Генератор этикеток{" "}
-          {form.marketplace === "wb" ? "Wildberries" : "Ozon"}
+          Генератор этикеток {MARKET_NAMES[form.marketplace]}
         </h2>
 
         <div className={styles.row}>
@@ -106,7 +103,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
             Размер этикетки:
             <select
               value={form.format}
-              onChange={(e) => update("format", e.target.value as LabelFormat)}
+              onChange={(e) => update('format', e.target.value as LabelFormat)}
               className={styles.input}
             >
               {Object.entries(LABEL_FORMATS).map(([key, cfg]) => (
@@ -121,7 +118,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
             Формат печати:
             <select
               value={form.printMode}
-              onChange={(e) => update("printMode", e.target.value as PrintMode)}
+              onChange={(e) => update('printMode', e.target.value as PrintMode)}
               className={styles.input}
             >
               <option value="thermal">Термопринтер (1 шт.)</option>
@@ -130,7 +127,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
           </label>
         </div>
 
-        {form.printMode === "a4" && (
+        {form.printMode === 'a4' && (
           <label className={styles.field}>
             Количество этикеток (на 1 лист А4 — {perA4} шт.):
             <input
@@ -138,7 +135,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
               min={1}
               max={500}
               value={form.copiesCount}
-              onChange={(e) => update("copiesCount", Number(e.target.value))}
+              onChange={(e) => update('copiesCount', Number(e.target.value))}
               className={styles.input}
             />
           </label>
@@ -157,7 +154,6 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
               type="button"
               onClick={() => setIsScannerOpen(true)}
               className={styles.generateBtn}
-              title="Считать штрихкод камерой"
             >
               Камера
             </button>
@@ -165,7 +161,6 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
               type="button"
               onClick={() => update('barcode', generateRandomEan13())}
               className={styles.generateBtn}
-              title="Сгенерировать случайный валидный EAN-13"
             >
               Новый EAN-13
             </button>
@@ -177,7 +172,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
           <input
             type="text"
             value={form.title}
-            onChange={(e) => update("title", e.target.value)}
+            onChange={(e) => update('title', e.target.value)}
             className={styles.input}
           />
         </label>
@@ -188,7 +183,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
             <input
               type="text"
               value={form.article}
-              onChange={(e) => update("article", e.target.value)}
+              onChange={(e) => update('article', e.target.value)}
               className={styles.input}
             />
           </label>
@@ -197,7 +192,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
             <input
               type="text"
               value={form.size}
-              onChange={(e) => update("size", e.target.value)}
+              onChange={(e) => update('size', e.target.value)}
               className={styles.input}
             />
           </label>
@@ -209,7 +204,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
             <input
               type="text"
               value={form.color}
-              onChange={(e) => update("color", e.target.value)}
+              onChange={(e) => update('color', e.target.value)}
               className={styles.input}
             />
           </label>
@@ -218,7 +213,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
             <input
               type="text"
               value={form.country}
-              onChange={(e) => update("country", e.target.value)}
+              onChange={(e) => update('country', e.target.value)}
               className={styles.input}
             />
           </label>
@@ -229,7 +224,7 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
           <input
             type="text"
             value={form.brandOrSeller}
-            onChange={(e) => update("brandOrSeller", e.target.value)}
+            onChange={(e) => update('brandOrSeller', e.target.value)}
             className={styles.input}
           />
         </label>
@@ -238,42 +233,21 @@ export const LabelGenerator: React.FC<Props> = ({ defaultMarket = "wb" }) => {
           <input
             type="checkbox"
             checked={form.showEac}
-            onChange={(e) => update("showEac", e.target.checked)}
+            onChange={(e) => update('showEac', e.target.checked)}
           />
           Добавить знак EAC
         </label>
       </div>
 
-      <div className={styles.previewColumn}>
-        <div className={styles.previewHint}>
-          Предпросмотр ({form.format} мм)
-        </div>
+      <LabelPreview
+        canvasRef={canvasRef}
+        form={form}
+        isBarcodeValid={isBarcodeValid}
+      />
 
-        <canvas
-          ref={canvasRef}
-          className={`${styles.canvas} ${form.format === "75x120" ? styles.large : styles.small}`}
-        />
-
-        {!isBarcodeValid && (
-          <p className={styles.error}>Введите номер штрихкода</p>
-        )}
-
-        <button
-          type="button"
-          onClick={() =>
-            canvasRef.current && downloadLabelPdf(canvasRef.current, form)
-          }
-          disabled={!isBarcodeValid}
-          className={styles.downloadBtn}
-        >
-          {form.printMode === "thermal"
-            ? "Скачать этикетку (PDF)"
-            : `Скачать лист А4 (${form.copiesCount} шт.)`}
-        </button>
-      </div>
       {isScannerOpen && (
         <BarcodeScannerModal
-          onDetected={(code) => update("barcode", code)}
+          onDetected={(code) => update('barcode', code)}
           onClose={() => setIsScannerOpen(false)}
         />
       )}

@@ -8,10 +8,16 @@
   border: 1px solid $border-color;
   margin-bottom: 18px;
   gap: 4px;
+  flex-wrap: wrap;
+
+  @media (max-width: 480px) {
+    display: flex;
+    width: 100%;
+  }
 }
 
 .tabBtn {
-  padding: 8px 18px;
+  padding: 8px 16px;
   border: none;
   border-radius: $radius-sm;
   font-size: 14px;
@@ -20,9 +26,17 @@
   background: transparent;
   color: $text-secondary;
   transition: $transition;
+  white-space: nowrap;
 
   &:hover {
     color: $text-primary;
+  }
+
+  @media (max-width: 480px) {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-size: 13px;
+    text-align: center;
   }
 }
 
@@ -36,4 +50,10 @@
   background: $ozon-primary;
   color: #ffffff;
   box-shadow: 0 2px 8px rgba($ozon-primary, 0.3);
+}
+
+.activeYm {
+  background: $ym-primary;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba($ym-primary, 0.35);
 }

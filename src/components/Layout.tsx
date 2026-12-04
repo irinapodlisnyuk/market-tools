@@ -1,7 +1,7 @@
-import React from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import logoSvg from '../assets/marketTools.svg';
-import styles from '../App.module.scss';
+import React from "react";
+import { Link, NavLink } from "react-router-dom";
+import logoSvg from "../assets/marketTools.svg";
+import styles from "../App.module.scss";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -29,6 +29,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <NavLink to="/unit-economika" className={getLinkClass}>
               Юнит-экономика
             </NavLink>
+            <NavLink to="/obem-logistika" className={getLinkClass}>
+              Объём и логистика
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -36,7 +39,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       <main className={styles.main}>{children}</main>
 
       <footer className={styles.footer}>
-        © {new Date().getFullYear()} MarketTools — Бесплатные инструменты для селлеров WB и Ozon
+        © {new Date().getFullYear()} MarketTools — Бесплатные инструменты для
+        селлеров WB и Ozon
       </footer>
     </div>
   );
