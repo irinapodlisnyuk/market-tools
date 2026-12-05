@@ -2,13 +2,28 @@ import React, { useEffect } from 'react';
 
 interface PageMetaProps {
   title: string;
+  description?: string;
   children: React.ReactNode;
 }
 
-export const PageMeta: React.FC<PageMetaProps> = ({ title, children }) => {
+export const PageMeta: React.FC<PageMetaProps> = ({
+  title,
+  description,
+  children,
+}) => {
   useEffect(() => {
     document.title = title;
-  }, [title]);
+
+    if (description) {
+      let meta = document.querySelector('meta[name="description"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'description');
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', description);
+    }
+  }, [title, description]);
 
   return <>{children}</>;
 };

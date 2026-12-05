@@ -2,9 +2,10 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { PageMeta } from './components/PageMeta';
+import { SeoArticle } from './components/SeoArticle';
 import { HomePage } from './pages/HomePage';
+import { SEO_DATA } from './data/seoContent';
 
-// Тяжёлые инструменты подгружаются только при переходе на их страницу
 const LabelGenerator = lazy(() =>
   import('./components/LabelGenerator').then((m) => ({ default: m.LabelGenerator }))
 );
@@ -35,24 +36,36 @@ export function App() {
             <Route
               path="/etiketki"
               element={
-                <PageMeta title="Генератор этикеток WB, Ozon и Яндекс Маркет — MarketTools">
+                <PageMeta title={SEO_DATA.labels.title} description={SEO_DATA.labels.description}>
                   <LabelGenerator />
+                  <SeoArticle
+                    mainTitle={SEO_DATA.labels.articleTitle}
+                    sections={SEO_DATA.labels.sections}
+                  />
                 </PageMeta>
               }
             />
             <Route
               path="/unit-economika"
               element={
-                <PageMeta title="Калькулятор юнит-экономики WB, Ozon и Яндекс Маркет — MarketTools">
+                <PageMeta title={SEO_DATA.unit.title} description={SEO_DATA.unit.description}>
                   <UnitEconomicsCalculator />
+                  <SeoArticle
+                    mainTitle={SEO_DATA.unit.articleTitle}
+                    sections={SEO_DATA.unit.sections}
+                  />
                 </PageMeta>
               }
             />
             <Route
               path="/obem-logistika"
               element={
-                <PageMeta title="Калькулятор объёма упаковки и логистики — MarketTools">
+                <PageMeta title={SEO_DATA.volume.title} description={SEO_DATA.volume.description}>
                   <VolumeLogisticsCalculator />
+                  <SeoArticle
+                    mainTitle={SEO_DATA.volume.articleTitle}
+                    sections={SEO_DATA.volume.sections}
+                  />
                 </PageMeta>
               }
             />
